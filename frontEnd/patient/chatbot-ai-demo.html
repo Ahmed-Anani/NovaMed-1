@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المساعد الطبي الذكي (Chatbot)</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #3b82f6;
+            --bg-color: #f3f4f6;
+            --chat-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --bot-msg-bg: #f3f4f6;
+            --user-msg-bg: #2563eb;
+            --user-msg-text: #ffffff;
+            --border-radius: 16px;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* صفحه للتجربة فقط */
+        .demo-container {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .demo-container h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .demo-container p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        /* ---------------- Chatbot Widget Styles ---------------- */
+        
+        /* Floating Button */
+        .chatbot-toggler {
+            position: fixed;
+            bottom: 30px;
+            right: 30px; /* Right in RTL means right side of screen */
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .chatbot-toggler:hover {
+            transform: scale(1.05);
+            background-color: var(--secondary-color);
+        }
+
+        .chatbot-toggler i {
+            transition: all 0.3s ease;
+        }
+
+        .show-chatbot .chatbot-toggler {
+            transform: rotate(90deg);
+        }
+
+        .show-chatbot .chatbot-toggler i.fa-robot {
+            opacity: 0;
+            position: absolute;
+        }
+
+        .chatbot-toggler i.fa-times {
+            opacity: 0;
+            position: absolute;
+        }
+
+        .show-chatbot .chatbot-toggler i.fa-times {
+            opacity: 1;
+            transform: rotate(-90deg);
+        }
+
+        /* Chatbot Container */
+        .chatbot-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            height: 600px;
+            max-height: 80vh;
+            background-color: var(--chat-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8) translateY(20px);
+            transform-origin: bottom right;
+            transition: all 0.3s cubic-bezier(0.15, 0.83, 0.66, 1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .show-chatbot .chatbot-container {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Header */
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+
+        .chat-header .bot-avatar {
+            width: 45px;
+            height: 45px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .chat-header .header-info h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .chat-header .header-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chat-header .header-info p::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #4ade80;
+            border-radius: 50%;
+        }
+
+        .chat-header .close-btn {
+            position: absolute;
+            left: 20px;
+            top: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            background: none;
+            border: none;
+        }
+
+        /* Chat Body */
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot-msg {
+            align-self: flex-start;
+        }
+
+        .message.user-msg {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+
+        .bot-msg .avatar {
+            background-color: #e0e7ff;
+            color: var(--primary-color);
+        }
+
+        .user-msg .avatar {
+            background-color: #dbeafe;
+            color: var(--primary-color);
+        }
+
+        .msg-content {
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .bot-msg .msg-content {
+            background-color: var(--bot-msg-bg);
+            color: var(--text-main);
+            border-radius: var(--border-radius);
+            border-top-right-radius: 4px;
+        }
+
+        .user-msg .msg-content {
+            background-color: var(--user-msg-bg);
+            color: var(--user-msg-text);
+            border-radius: var(--border-radius);
+            border-top-left-radius: 4px;
+        }
+
+        /* Quick Replies (Action Buttons) */
+        .quick-replies {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-reply-btn {
+            background-color: white;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-reply-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 16px;
+            background-color: var(--bot-msg-bg);
+            border-radius: var(--border-radius);
+            border-top-right-radius: 4px;
+            width: fit-content;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Input Area */
+        .chat-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: white;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 25px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #f9fafb;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--primary-color);
+            background-color: white;
+        }
+
+        .send-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            background-color: var(--secondary-color);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background-color: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .chatbot-container {
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: 100%;
+                max-height: 100vh;
+                border-radius: 0;
+            }
+            .chatbot-toggler {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- محتوى الصفحة الخلفية للتجربة فقط -->
+    <div class="demo-container">
+        <h1>نظام العيادات - الذكاء الاصطناعي</h1>
+        <p>اضغط على أيقونة المحادثة في الأسفل يميناً لتجربة الشات بوت</p>
+        <img src="https://cdn-icons-png.flaticon.com/512/3209/3209995.png" alt="Doctor" style="width: 150px; opacity: 0.8; margin-top:20px;">
+    </div>
+
+    <!-- زر فتح/إغلاق الشات بوت -->
+    <button class="chatbot-toggler" id="chatbotToggler">
+        <i class="fa-solid fa-robot"></i>
+        <i class="fa-solid fa-times"></i>
+    </button>
+
+    <!-- نافذة الشات بوت -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <!-- الرأس -->
+        <div class="chat-header">
+            <div class="bot-avatar">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="header-info">
+                <h3>المساعد الطبي الذكي</h3>
+                <p>متصل الآن</p>
+            </div>
+            <button class="close-btn" id="closeChatbot">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        </div>
+
+        <!-- منطقة الرسائل -->
+        <div class="chat-body" id="chatBody">
+            <!-- رسالة الترحيب -->
+            <div class="message bot-msg">
+                <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="msg-content">
+                    أهلاً بك في عياداتنا! 👋<br>
+                    أنا المساعد الذكي، كيف يمكنني مساعدتك اليوم؟ يرجى إخباري بالأعراض التي تشتكي منها بأكبر قدر من التفاصيل لنتمكن من توجيهك للطبيب المناسب.
+                </div>
+            </div>
+            
+            <!-- الاقتراحات السريعة (تظهر في البداية) -->
+            <div class="message bot-msg" id="initialReplies">
+                <div class="avatar" style="visibility: hidden;"></div>
+                <div class="msg-content" style="background: transparent; padding: 0;">
+                    <div class="quick-replies">
+                        <button class="quick-reply-btn" onclick="sendQuickReply('عندي صداع ودوخة مستمرة')">صداع ودوخة</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('أعاني من ألم في المعدة')">ألم في المعدة</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('عندي ألم في الأسنان')">ألم في الأسنان</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- مؤشر الكتابة -->
+            <div class="message bot-msg" id="typingIndicatorContainer" style="display: none;">
+                <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="typing-indicator active">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- منطقة الإدخال -->
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا... (مثال: عندي صداع)" autocomplete="off">
+            <button class="send-btn" id="sendBtn" disabled>
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatbotToggler = document.getElementById('chatbotToggler');
+        const closeChatbot = document.getElementById('closeChatbot');
+        const chatbotContainer = document.getElementById('chatbotContainer');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatBody = document.getElementById('chatBody');
+        const typingIndicatorContainer = document.getElementById('typingIndicatorContainer');
+        const initialReplies = document.getElementById('initialReplies');
+
+        // Toggle Chatbot
+        chatbotToggler.addEventListener('click', () => {
+            document.body.classList.toggle('show-chatbot');
+            if (document.body.classList.contains('show-chatbot')) {
+                setTimeout(() => {
+                    chatInput.focus();
+                }, 300);
+            }
+        });
+
+        closeChatbot.addEventListener('click', () => {
+            document.body.classList.remove('show-chatbot');
+        });
+
+        // Enable/Disable Send Button based on input
+        chatInput.addEventListener('input', () => {
+            sendBtn.disabled = chatInput.value.trim() === '';
+        });
+
+        // Send Message on Enter Key
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && chatInput.value.trim() !== '') {
+                handleUserMessage(chatInput.value.trim());
+            }
+        });
+
+        // Send Message on Button Click
+        sendBtn.addEventListener('click', () => {
+            if (chatInput.value.trim() !== '') {
+                handleUserMessage(chatInput.value.trim());
+            }
+        });
+
+        // Handle Quick Reply Click
+        function sendQuickReply(text) {
+            handleUserMessage(text);
+        }
+
+        // Main function to handle user messages
+        function handleUserMessage(message) {
+            // Hide initial replies if they exist
+            if (initialReplies && initialReplies.style.display !== 'none') {
+                initialReplies.style.display = 'none';
+            }
+
+            // 1. Add User Message to UI
+            appendMessage(message, 'user');
+            
+            // Clear input
+            chatInput.value = '';
+            sendBtn.disabled = true;
+
+            // 2. Show Typing Indicator
+            showTypingIndicator();
+
+            // 3. Process Message and generate Bot Response (Simulation)
+            setTimeout(() => {
+                hideTypingIndicator();
+                generateBotResponse(message);
+            }, 1500 + Math.random() * 1000); // Random delay between 1.5s - 2.5s for realism
+        }
+
+        function appendMessage(text, sender, isHTML = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}-msg`;
+
+            const avatarIcon = sender === 'bot' ? '<i class="fa-solid fa-robot"></i>' : '<i class="fa-solid fa-user"></i>';
+            
+            let contentHTML = isHTML ? text : text;
+
+            msgDiv.innerHTML = `
+                <div class="avatar">${avatarIcon}</div>
+                <div class="msg-content">${contentHTML}</div>
+            `;
+
+            // Insert before typing indicator
+            chatBody.insertBefore(msgDiv, typingIndicatorContainer);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            typingIndicatorContainer.style.display = 'flex';
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            typingIndicatorContainer.style.display = 'none';
+        }
+
+        function scrollToBottom() {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // ==========================================
+        // Bot Logic Simulator (Hardcoded Scenario)
+        // ==========================================
+        let conversationStep = 0;
+
+        function generateBotResponse(userText) {
+            const lowerText = userText.toLowerCase();
+
+            // Emergency Check
+            if (lowerText.includes('نزيف') || lowerText.includes('قلب') || lowerText.includes('تنفس') || lowerText.includes('طوارئ')) {
+                appendMessage(`
+                    <strong style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> تحذير هام:</strong><br>
+                    الأعراض التي ذكرتها قد تتطلب تدخلاً طبياً عاجلاً. نرجو منك التوجه لأقرب قسم طوارئ أو الاتصال بالإسعاف فوراً. 
+                    <br>الرقم الساخن للإسعاف: <strong>123</strong>
+                `, 'bot', true);
+                conversationStep = 0;
+                return;
+            }
+
+            if (conversationStep === 0) {
+                // Step 1: Analyze Symptoms
+                if (lowerText.includes('صداع') || lowerText.includes('دوخة')) {
+                    const responseHTML = `
+                        بناءً على الأعراض (صداع ودوخة)، قد يكون السبب مرتبطاً بضغط الدم أو الأنيميا، أو ربما إرهاق عام.<br><br>
+                        <strong>نصيحتي:</strong> مراجعة <b>طبيب باطنة</b> أو <b>مخ وأعصاب</b>.<br>
+                        هل ترغب في أن أحجز لك موعداً مع قسم الباطنة للاطمئنان؟
+                        <div class="quick-replies">
+                            <button class="quick-reply-btn" onclick="sendQuickReply('نعم، احجز لي مع طبيب باطنة')">نعم، احجز في الباطنة</button>
+                            <button class="quick-reply-btn" onclick="sendQuickReply('لا، أريد طبيب مخ وأعصاب')">أفضل مخ وأعصاب</button>
+                        </div>
+                    `;
+                    appendMessage(responseHTML, 'bot', true);
+                    conversationStep = 1;
+                } else if (lowerText.includes('معدة') || lowerText.includes('بطن') || lowerText.includes('غثيان')) {
+                    const responseHTML = `
+                        أعراض المعدة قد تحتاج لاستشارة <b>طبيب جهاز هضمي وباطنة</b>.<br>
+                        هل ترغب في عرض المواعيد المتاحة لدكتور الجهاز الهضمي؟
+                        <div class="quick-replies">
+                            <button class="quick-reply-btn" onclick="sendQuickReply('نعم، اعرض المواعيد')">نعم، اعرض المواعيد</button>
+                        </div>
+                    `;
+                    appendMessage(responseHTML, 'bot', true);
+                    conversationStep = 1;
+                } else {
+                    appendMessage("أفهمك. لكي أتمكن من توجيهك بدقة أكبر، منذ متى بدأت هذه الأعراض؟ وهل هناك أي حرارة أو ألم في مناطق أخرى؟", 'bot');
+                }
+            } else if (conversationStep === 1) {
+                // Step 2: Book Appointment
+                if (lowerText.includes('نعم') || lowerText.includes('حجز') || lowerText.includes('باطنة') || lowerText.includes('اعرض')) {
+                    const responseHTML = `
+                        ممتاز. لدينا د. محمد علي (استشاري الباطنة) متاح غداً.<br>
+                        الرجاء اختيار الموعد المناسب لك:
+                        <div class="quick-replies">
+                            <button class="quick-reply-btn" onclick="sendQuickReply('احجز موعد 11:00 صباحاً')">11:00 صباحاً</button>
+                            <button class="quick-reply-btn" onclick="sendQuickReply('احجز موعد 06:00 مساءً')">06:00 مساءً</button>
+                        </div>
+                    `;
+                    appendMessage(responseHTML, 'bot', true);
+                    conversationStep = 2;
+                }else if(lowerText.includes('لا')){
+                    appendMessage("حسناً، هل تبحث عن تخصص آخر أو طبيب محدد بالاسم؟", 'bot');
+                    conversationStep = 0; // reset
+                } else {
+                    appendMessage("عذراً لم أفهم. هل تريد أن أقوم بتحويلك للاستقبال البشري لمساعدتك في الحجز؟", 'bot');
+                }
+            } else if (conversationStep === 2) {
+                // Step 3: Confirm Booking
+                const responseHTML = `
+                    <div style="text-align: center;">
+                        <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 40px; margin-bottom: 10px;"></i><br>
+                        <strong>تم تأكيد الحجز بنجاح! 🎉</strong>
+                    </div>
+                    <br>
+                    <strong>الطبيب:</strong> د. محمد علي (باطنة)<br>
+                    <strong>الموعد:</strong> غداً ${userText.includes('11') ? '11:00 صباحاً' : '06:00 مساءً'}<br><br>
+                    تم إرسال تفاصيل الحجز إلى رقم هاتفك المسجل. هل هناك أي شيء آخر يمكنني مساعدتك به؟
+                `;
+                appendMessage(responseHTML, 'bot', true);
+                conversationStep = 0; // Reset for new scenario
+            }
+        }
+    </script>
+</body>
+</html>

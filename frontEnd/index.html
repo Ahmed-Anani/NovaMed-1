@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="home_title">الرئيسية - Nova Med | مركز نوفا الطبي</title>
+    <!-- FontAwesome for modern icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/modern-home.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="container">
+            <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="nav-brand">
+                <h2>Nova<span>Med</span></h2>
+            </div>
+            <div class="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active" data-i18n="home">الرئيسية</a></li>
+                    <li><a href="patient/find-doctors.html" data-i18n="find_doctors">البحث عن طبيب</a></li>
+                    <li><a href="patient/my-appointments.html" data-i18n="my_appointments">حجوزاتي</a></li>
+                </ul>
+            </div>
+            <div class="nav-buttons">
+                <span id="adminName" style="display:none;"></span>
+                <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="تبديل المظهر" style="padding: 0.5rem 1rem; border-radius: 50%;">
+                    <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" title="تغيير اللغة" data-i18n="switch_lang">
+                    En
+                </button>
+                <a href="login.html" class="btn btn-outline" data-i18n="login">تسجيل الدخول</a>
+                <a href="signup.html" class="btn btn-primary" data-i18n="signup">إنشاء حساب</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- قسم الترحيب -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 data-i18n="hero_title">رعايتك الصحية الحقيقية تبدأ من هنا</h1>
+                <p data-i18n="hero_subtitle">احجز موعدك مع أفضل الأطباء بسهولة وسرعة من خلال منصتنا المتكاملة.</p>
+                <div class="hero-btns">
+                    <a href="patient/find-doctors.html" class="btn btn-primary" data-i18n="book_now">احجز موعدك الآن</a>
+                    <a href="#specialties" class="btn btn-outline" data-i18n="learn_more">اعرف المزيد</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- التخصصات -->
+    <section id="specialties" class="container" style="margin-top: 5rem;">
+        <h2 class="text-center" style="margin-bottom: 3rem;" data-i18n="our_services">خدماتنا وتخصصاتنا</h2>
+        <div class="specialties-grid" id="featuredSpecialtiesGrid">
+            <!-- سيتم تحميل التخصصات ديناميكياً -->
+        </div>
+    </section>
+
+    <!-- الأطباء المميزون -->
+    <section id="doctors" class="container" style="margin-top: 5rem; margin-bottom: 5rem;">
+        <h2 class="text-center" style="margin-bottom: 3rem;" data-i18n="featured_doctors">نخبة الأطباء</h2>
+        <div class="doctors-grid" id="featuredDoctorsGrid">
+            <!-- سيتم تحميل الأطباء ديناميكياً -->
+        </div>
+    </section>
+
+    <!-- تذييل الصفحة -->
+    <footer class="footer">
+        <div class="container">
+            <p data-i18n="copyright">جميع الحقوق محفوظة &copy; 2025 - Nova Med | مركز نوفا الطبي</p>
+        </div>
+    </footer>
+
+    <script src="js/db.js"></script>
+    <script src="js/index.js"></script>
+    <!-- Chatbot Widget -->
+    <script src="js/chatbot-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الأدمن - Nova Med | مركز نوفا الطبي</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard-layout.css">
+    <link rel="stylesheet" href="../css/modern-dashboard.css">
+    <script src="../js/theme.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="close-sidebar-btn" onclick="toggleSidebar()" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
+                <h2>Nova<span>Med</span></h2>
+                <p>مرحباً، <span id="adminName">المدير</span></p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                    <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="تبديل المظهر" style="border-radius: 50%; width: 40px; height: 40px; padding: 0;"><i id="themeToggleIcon" class="fa-solid fa-moon"></i></button>
+                    <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" title="تبديل اللغة" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; font-weight: bold;">En</button>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu" id="sidebarMenu">
+                <li class="active" onclick="switchSection('dashboard')">
+                    <a href="#" data-i18n="admin_dashboard"><i class="fa-solid fa-chart-line"></i> لوحة التحكم</a>
+                </li>
+                <li onclick="switchSection('doctors')">
+                    <a href="#" data-i18n="doctors_management"><i class="fa-solid fa-user-doctor"></i> إدارة الأطباء</a>
+                </li>
+                <li onclick="switchSection('patients')">
+                    <a href="#" data-i18n="patients_management"><i class="fa-solid fa-users"></i> إدارة المرضى</a>
+                </li>
+                <li onclick="switchSection('appointments')">
+                    <a href="#" data-i18n="appointments_management"><i class="fa-solid fa-calendar-check"></i> إدارة الحجوزات</a>
+                </li>
+                <li onclick="switchSection('specialties')">
+                    <a href="#" data-i18n="specialties"><i class="fa-solid fa-suitcase-medical"></i> التخصصات</a>
+                </li>
+                <li onclick="switchSection('reports')">
+                    <a href="#" data-i18n="reports"><i class="fa-solid fa-file-invoice"></i> التقارير والإحصائيات</a>
+                </li>
+                <li onclick="logout()">
+                    <a href="#" data-i18n="logout"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- رأس الصفحة ثابت -->
+            <div class="dashboard-header">
+                <h1 id="pageTitle" data-i18n="admin_dashboard">لوحة تحكم الأدمن</h1>
+                <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar" style="color: var(--primary-color);">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- القسم 1: Dashboard Overview (يظهر افتراضياً) -->
+            <div id="dashboard-section" class="admin-section active-section">
+                <!-- إحصائيات سريعة -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fa-solid fa-user-doctor stat-icon"></i>
+                        <div class="stat-title" data-i18n="total_doctors">إجمالي الأطباء</div>
+                        <div class="stat-value" id="totalDoctors">24</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-users stat-icon"></i>
+                        <div class="stat-title" data-i18n="total_patients">إجمالي المرضى</div>
+                        <div class="stat-value" id="totalPatients">156</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-regular fa-calendar-check stat-icon"></i>
+                        <div class="stat-title" data-i18n="today_appointments">حجوزات اليوم</div>
+                        <div class="stat-value" id="todayAppointments">18</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-money-bill-wave stat-icon"></i>
+                        <div class="stat-title" data-i18n="monthly_revenue">إيرادات الشهر</div>
+                        <div class="stat-value" id="monthlyRevenue">45,600 ج.م</div>
+                    </div>
+                </div>
+                
+                <!-- رسم بياني بسيط -->
+                <div class="appointments-table" style="margin-bottom: 2rem; padding: 1.5rem;">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                        <h3 style="color:var(--primary-color); margin:0;"><i class="fa-solid fa-chart-column"></i> إحصائيات الحجوزات (آخر 7 أيام)</h3>
+                    </div>
+                    <div class="chart-container" id="appointmentsChart" style="height:300px; display:flex; align-items:flex-end; gap:1rem; padding-top:2rem;">
+                        <!-- هيتعمل بالجافاسكريبت -->
+                    </div>
+                </div>
+                
+                <!-- آخر الحجوزات -->
+                <div class="appointments-table" style="padding: 1.5rem;">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                        <h3 style="color:var(--primary-color); margin:0;" data-i18n="recent_appointments"><i class="fa-regular fa-clock"></i> آخر الحجوزات</h3>
+                        <button class="btn btn-primary btn-sm" onclick="switchSection('appointments')" data-i18n="view_all">
+                            <i class="fa-solid fa-eye"></i> عرض الكل
+                        </button>
+                    </div>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="name">المريض</th>
+                                    <th data-i18n="specialty">الطبيب</th>
+                                    <th data-i18n="date">التاريخ</th>
+                                    <th data-i18n="time">الوقت</th>
+                                    <th data-i18n="status">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentAppointments">
+                                <tr>
+                                    <td>أحمد محمد</td>
+                                    <td>د. سارة أحمد (جلدية)</td>
+                                    <td>2025-03-15</td>
+                                    <td>10:30</td>
+                                    <td><span class="status-badge status-confirmed"><i class="fa-solid fa-check-circle"></i> مؤكد</span></td>
+                                </tr>
+                                <tr>
+                                    <td>محمود علي</td>
+                                    <td>د. محمد علي (أطفال)</td>
+                                    <td>2025-03-15</td>
+                                    <td>11:00</td>
+                                    <td><span class="status-badge status-pending"><i class="fa-solid fa-clock-rotate-left"></i> قيد الانتظار</span></td>
+                                </tr>
+                                <tr>
+                                    <td>فاطمة حسن</td>
+                                    <td>د. نورا حسن (نساء)</td>
+                                    <td>2025-03-15</td>
+                                    <td>12:30</td>
+                                    <td><span class="status-badge status-confirmed"><i class="fa-solid fa-check-circle"></i> مؤكد</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- القسم 2: إدارة الأطباء (مخفي في البداية) -->
+            <div id="doctors-section" class="admin-section" style="display: none;">
+                <div class="appointments-table" style="padding: 1.5rem;">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                        <h3 style="color:var(--primary-color); margin:0;" data-i18n="doctors_management"><i class="fa-solid fa-user-doctor"></i> قائمة الأطباء</h3>
+                        <button class="btn btn-primary" onclick="openAddDoctorModal()" data-i18n="add_doctor">
+                            <i class="fa-solid fa-plus"></i> إضافة طبيب جديد
+                        </button>
+                    </div>
+                    
+                    <div style="display:flex; gap: 1rem; margin-bottom: 1.5rem;">
+                        <input type="text" class="form-control" id="searchDoctors" placeholder="البحث عن طبيب بالاسم أو التخصص..." style="flex:1;">
+                        <select id="filterDoctorSpecialty" class="form-control" style="width: 250px;">
+                            <option value="">كل التخصصات</option>
+                            <!-- سيتم تحميل التخصصات ديناميكياً -->
+                        </select>
+                    </div>
+                    
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th data-i18n="name">اسم الطبيب</th>
+                                    <th>التقييم</th>
+                                    <th data-i18n="specialty">التخصص</th>
+                                    <th data-i18n="email">البريد الإلكتروني</th>
+                                    <th data-i18n="phone">رقم الهاتف</th>
+                                    <th data-i18n="price">سعر الكشف</th>
+                                    <th data-i18n="status">الحالة</th>
+                                    <th data-i18n="actions">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctorsTable">
+                                <tr>
+                                    <td>1</td>
+                                    <td>د. أحمد محمد</td>
+                                    <td>طب العظام</td>
+                                    <td>ahmed@clinic.com</td>
+                                    <td>01234567890</td>
+                                    <td>300 ج.م</td>
+                                    <td><span class="status-badge status-confirmed">نشط</span></td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-primary btn-sm" onclick="viewDoctor(1)"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="btn btn-outline btn-sm" onclick="editDoctor(1)"><i class="fa-solid fa-pen"></i></button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deleteDoctor(1)"><i class="fa-solid fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>د. سارة أحمد</td>
+                                    <td>الجلدية</td>
+                                    <td>sara@clinic.com</td>
+                                    <td>01234567891</td>
+                                    <td>250 ج.م</td>
+                                    <td><span class="status-badge status-confirmed">نشط</span></td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-primary btn-sm" onclick="viewDoctor(2)"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="btn btn-outline btn-sm" onclick="editDoctor(2)"><i class="fa-solid fa-pen"></i></button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deleteDoctor(2)"><i class="fa-solid fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>د. محمد علي</td>
+                                    <td>طب الأطفال</td>
+                                    <td>mohamed@clinic.com</td>
+                                    <td>01234567892</td>
+                                    <td>200 ج.م</td>
+                                    <td><span class="status-badge status-cancelled">غير نشط</span></td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-primary btn-sm" onclick="viewDoctor(3)"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="btn btn-outline btn-sm" onclick="editDoctor(3)"><i class="fa-solid fa-pen"></i></button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deleteDoctor(3)"><i class="fa-solid fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- القسم 3: إدارة المرضى -->
+            <div id="patients-section" class="admin-section" style="display: none;">
+                <div class="appointments-table" style="padding: 1.5rem;">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                        <h3 style="color:var(--primary-color); margin:0;" data-i18n="patients_management"><i class="fa-solid fa-users"></i> قائمة المرضى</h3>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <input type="text" id="searchPatients" class="form-control" placeholder="البحث عن مريض بالاسم...">
+                    </div>
+                    
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم المريض</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>عدد الحجوزات</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientsTable">
+                                <tr>
+                                    <td>1</td>
+                                    <td>أحمد محمد</td>
+                                    <td>ahmed.patient@email.com</td>
+                                    <td>01234567893</td>
+                                    <td>2025-01-15</td>
+                                    <td>5</td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-primary btn-sm" onclick="viewPatient(1)"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deletePatient(1)"><i class="fa-solid fa-ban"></i> حظر</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>سارة محمود</td>
+                                    <td>sara.patient@email.com</td>
+                                    <td>01234567894</td>
+                                    <td>2025-02-20</td>
+                                    <td>3</td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-primary btn-sm" onclick="viewPatient(2)"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deletePatient(2)"><i class="fa-solid fa-ban"></i> حظر</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- القسم 4: إدارة الحجوزات -->
+            <div id="appointments-section" class="admin-section" style="display: none;">
+                <div class="appointments-table" style="padding: 1.5rem;">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                        <h3 style="color:var(--primary-color); margin:0;" data-i18n="appointments_management"><i class="fa-regular fa-calendar-check"></i> جميع الحجوزات</h3>
+                    </div>
+                    
+                    <div style="display:flex; gap: 1rem; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 0.5rem;">
+                        <button class="btn btn-primary btn-sm" onclick="filterAppointments('all')">الكل</button>
+                        <button class="btn btn-outline btn-sm" onclick="filterAppointments('today')">اليوم</button>
+                        <button class="btn btn-outline btn-sm" onclick="filterAppointments('pending')">قيد الانتظار</button>
+                        <button class="btn btn-outline btn-sm" onclick="filterAppointments('confirmed')">المؤكدة</button>
+                        <button class="btn btn-outline btn-sm" onclick="filterAppointments('completed')">المكتملة</button>
+                        <button class="btn btn-outline btn-sm" onclick="filterAppointments('cancelled')">الملغاة</button>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <input type="text" id="searchAppointments" class="form-control" placeholder="البحث في الحجوزات باسم المريض أو الطبيب...">
+                    </div>
+                    
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th data-i18n="name">المريض</th>
+                                    <th data-i18n="specialty">الطبيب</th>
+                                    <th data-i18n="date">التاريخ</th>
+                                    <th data-i18n="time">الوقت</th>
+                                    <th data-i18n="status">الحالة</th>
+                                    <th data-i18n="date">تاريخ الحجز</th>
+                                    <th data-i18n="actions">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTable">
+                                <tr>
+                                    <td>1</td>
+                                    <td>أحمد محمد</td>
+                                    <td>د. أحمد محمد (عظام)</td>
+                                    <td>2025-03-15</td>
+                                    <td>10:30</td>
+                                    <td><span class="status-badge status-confirmed"><i class="fa-solid fa-check-circle"></i> مؤكد</span></td>
+                                    <td>2025-03-10</td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-primary btn-sm" onclick="viewAppointment(1)"><i class="fa-solid fa-eye"></i> تفاصيل</button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="cancelAppointment(1)"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>محمود علي</td>
+                                    <td>د. سارة أحمد (جلدية)</td>
+                                    <td>2025-03-16</td>
+                                    <td>11:00</td>
+                                    <td><span class="status-badge status-pending"><i class="fa-solid fa-clock-rotate-left"></i> قيد الانتظار</span></td>
+                                    <td>2025-03-11</td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-primary btn-sm" onclick="viewAppointment(2)"><i class="fa-solid fa-eye"></i> تفاصيل</button>
+                                            <button class="btn btn-outline btn-sm" onclick="confirmAppointment(2)"><i class="fa-solid fa-check"></i> تأكيد</button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="cancelAppointment(2)"><i class="fa-solid fa-xmark"></i> رفض</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- القسم 5: التخصصات -->
+            <div id="specialties-section" class="admin-section" style="display: none;">
+                <div class="appointments-table" style="padding: 1.5rem;">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                        <h3 style="color:var(--primary-color); margin:0;" data-i18n="specialties"><i class="fa-solid fa-suitcase-medical"></i> التخصصات الطبية</h3>
+                        <button class="btn btn-primary" onclick="openAddSpecialtyModal()" data-i18n="add_specialty">
+                            <i class="fa-solid fa-plus"></i> إضافة تخصص
+                        </button>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <input type="text" id="searchSpecialties" class="form-control" placeholder="البحث في التخصصات...">
+                    </div>
+                    
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th data-i18n="specialty">اسم التخصص</th>
+                                    <th>الأيقونة</th>
+                                    <th data-i18n="total_doctors">عدد الأطباء</th>
+                                    <th data-i18n="actions">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="specialtiesTable">
+                                <tr>
+                                    <td>1</td>
+                                    <td>طب العظام</td>
+                                    <td><i class="fa-solid fa-bone" style="font-size: 1.5rem; color: var(--secondary-color);"></i></td>
+                                    <td>5</td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-outline btn-sm" onclick="editSpecialty(1)"><i class="fa-solid fa-pen"></i> تعديل</button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deleteSpecialty(1)"><i class="fa-solid fa-trash"></i> حذف</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>الجلدية</td>
+                                    <td><i class="fa-solid fa-spa" style="font-size: 1.5rem; color: var(--secondary-color);"></i></td>
+                                    <td>3</td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-outline btn-sm" onclick="editSpecialty(2)"><i class="fa-solid fa-pen"></i> تعديل</button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deleteSpecialty(2)"><i class="fa-solid fa-trash"></i> حذف</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>طب الأطفال</td>
+                                    <td><i class="fa-solid fa-baby" style="font-size: 1.5rem; color: var(--secondary-color);"></i></td>
+                                    <td>4</td>
+                                    <td>
+                                        <div style="display:flex; gap:0.5rem;">
+                                            <button class="btn btn-outline btn-sm" onclick="editSpecialty(3)"><i class="fa-solid fa-pen"></i> تعديل</button>
+                                            <button class="btn btn-danger-outline btn-sm" onclick="deleteSpecialty(3)"><i class="fa-solid fa-trash"></i> حذف</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- القسم 6: التقارير والإحصائيات -->
+            <div id="reports-section" class="admin-section" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fa-solid fa-chart-pie stat-icon"></i>
+                        <div class="stat-title">نسبة الإشغال</div>
+                        <div class="stat-value">78%</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-clipboard-check stat-icon"></i>
+                        <div class="stat-title">نسبة الحضور</div>
+                        <div class="stat-value">92%</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-user-xmark stat-icon"></i>
+                        <div class="stat-title">نسبة الغياب</div>
+                        <div class="stat-value">8%</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-money-bill-trend-up stat-icon"></i>
+                        <div class="stat-title">متوسط الإيرادات</div>
+                        <div class="stat-value">1,520 ج.م/يوم</div>
+                    </div>
+                </div>
+                
+                <div class="appointments-table" style="padding: 1.5rem; margin-top:2rem;">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                        <h3 style="color:var(--primary-color); margin:0;"><i class="fa-solid fa-chart-line"></i> تقرير الحجوزات الشهري</h3>
+                        <select id="reportMonth" class="form-control" style="width: 150px;" onchange="drawMonthlyChart()">
+                            <option value="1">يناير</option>
+                            <option value="2">فبراير</option>
+                            <option value="3">مارس</option>
+                            <option value="4">أبريل</option>
+                            <option value="5">مايو</option>
+                            <option value="6">يونيو</option>
+                            <option value="7">يوليو</option>
+                            <option value="8">أغسطس</option>
+                            <option value="9">سبتمبر</option>
+                            <option value="10">أكتوبر</option>
+                            <option value="11">نوفمبر</option>
+                            <option value="12">ديسمبر</option>
+                        </select>
+                    </div>
+                    <div class="chart-container" style="height: 250px; display:flex; align-items:flex-end; gap:1rem; padding-top:2rem;" id="monthlyChart">
+                        <!-- رسم بياني -->
+                    </div>
+                    <div style="margin-top: 2rem; display:flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="exportReport()"><i class="fa-solid fa-file-pdf"></i> تصدير (PDF)</button>
+                        <button class="btn btn-outline" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> تصدير (Excel)</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal إضافة طبيب -->
+    <div id="addDoctorModal" class="modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-doctor"></i> إضافة طبيب جديد</h3>
+                <button class="close-modal" onclick="closeModal('addDoctorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addDoctorForm">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                        <div class="form-group">
+                            <label>الاسم الكامل</label>
+                            <input type="text" id="doc_name" class="form-control" required placeholder="مثال: أحمد محمد">
+                        </div>
+                        <div class="form-group">
+                            <label>التخصص</label>
+                            <select id="doc_specialty" class="form-control" required onchange="updateSpecialtyOption('doc_specialty')">
+                                <option value="">اختر التخصص...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الدرجة العلمية</label>
+                            <select id="doc_degree" class="form-control" required>
+                                <option value="">اختر...</option>
+                                <option value="ماجستير">ماجستير</option>
+                                <option value="أخصائي">أخصائي</option>
+                                <option value="استشاري">استشاري</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>سعر الكشف (ج.م)</label>
+                            <input type="number" id="doc_price" class="form-control" required min="50" placeholder="300">
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="doc_email" class="form-control" required placeholder="email@clinic.com">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف</label>
+                            <input type="tel" id="doc_phone" class="form-control" required placeholder="01000000000">
+                        </div>
+                        <div class="form-group">
+                            <label>سنوات الخبرة</label>
+                            <input type="number" id="doc_experience" class="form-control" required min="0" placeholder="5">
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" id="doc_password" class="form-control" required placeholder="********">
+                        </div>
+                        <div class="form-group">
+                            <label>صورة الطبيب</label>
+                            <input type="file" id="doc_image" class="form-control" accept="image/*" onchange="convertImageToBase64(event, 'doc_image_b64')">
+                            <input type="hidden" id="doc_image_b64">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label>وصف الطبيب</label>
+                        <textarea id="doc_bio" class="form-control" rows="3" placeholder="أدخل نبذة تعريفية عن الطبيب..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label><i class="fa-solid fa-calendar-days" style="color:var(--secondary-color);"></i> أيام العمل</label>
+                        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;" id="doc_days_container">
+                            <label class="day-check"><input type="checkbox" name="doc_days" value="الأحد"> الأحد</label>
+                            <label class="day-check"><input type="checkbox" name="doc_days" value="الاثنين"> الاثنين</label>
+                            <label class="day-check"><input type="checkbox" name="doc_days" value="الثلاثاء"> الثلاثاء</label>
+                            <label class="day-check"><input type="checkbox" name="doc_days" value="الأربعاء"> الأربعاء</label>
+                            <label class="day-check"><input type="checkbox" name="doc_days" value="الخميس"> الخميس</label>
+                            <label class="day-check"><input type="checkbox" name="doc_days" value="الجمعة"> الجمعة</label>
+                            <label class="day-check"><input type="checkbox" name="doc_days" value="السبت"> السبت</label>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem;">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-clock" style="color:var(--secondary-color);"></i> بداية العمل</label>
+                            <input type="time" id="doc_start_time" class="form-control" value="10:00">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-clock" style="color:var(--secondary-color);"></i> نهاية العمل</label>
+                            <input type="time" id="doc_end_time" class="form-control" value="18:00">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addDoctorModal')">  إلغاء</button>
+                <button class="btn btn-primary" onclick="saveDoctor()">حفظ البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal إضافة تخصص -->
+    <div id="addSpecialtyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-suitcase-medical"></i> إضافة تخصص جديد</h3>
+                <button class="close-modal" onclick="closeModal('addSpecialtyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addSpecialtyForm">
+                    <div class="form-group mb-3">
+                        <label>اسم التخصص</label>
+                        <input type="text" id="spec_name" class="form-control" required placeholder="مثال: طب العظام">
+                    </div>
+                    <div class="form-group mb-3">
+                        <label>رمز الأيقونة (مثال: fa-bone)</label>
+                        <input type="text" id="spec_icon" class="form-control" required placeholder="fa-solid fa-bone">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addSpecialtyModal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveSpecialty()">حفظ التخصص</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal تعديل طبيب -->
+    <div id="editDoctorModal" class="modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-pen"></i> تعديل بيانات الطبيب</h3>
+                <button class="close-modal" onclick="closeModal('editDoctorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editDoctorForm">
+                    <input type="hidden" id="edit_doc_id">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                        <div class="form-group">
+                            <label>الاسم الكامل</label>
+                            <input type="text" id="edit_doc_name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>التخصص</label>
+                            <select id="edit_doc_specialty" class="form-control" required onchange="updateSpecialtyOption('edit_doc_specialty')">
+                                <option value="">اختر التخصص...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الدرجة العلمية</label>
+                            <select id="edit_doc_degree" class="form-control">
+                                <option value="">اختر...</option>
+                                <option value="ماجستير">ماجستير</option>
+                                <option value="أخصائي">أخصائي</option>
+                                <option value="استشاري">استشاري</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>سعر الكشف (ج.م)</label>
+                            <input type="number" id="edit_doc_price" class="form-control" required min="50">
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="edit_doc_email" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف</label>
+                            <input type="tel" id="edit_doc_phone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>سنوات الخبرة</label>
+                            <input type="number" id="edit_doc_experience" class="form-control" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>صورة الطبيب</label>
+                            <input type="file" id="edit_doc_image" class="form-control" accept="image/*" onchange="convertImageToBase64(event, 'edit_doc_image_b64')">
+                            <input type="hidden" id="edit_doc_image_b64">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label>وصف الطبيب</label>
+                        <textarea id="edit_doc_bio" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label><i class="fa-solid fa-calendar-days" style="color:var(--secondary-color);"></i> أيام العمل</label>
+                        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;" id="edit_doc_days_container">
+                            <label class="day-check"><input type="checkbox" name="edit_doc_days" value="الأحد"> الأحد</label>
+                            <label class="day-check"><input type="checkbox" name="edit_doc_days" value="الاثنين"> الاثنين</label>
+                            <label class="day-check"><input type="checkbox" name="edit_doc_days" value="الثلاثاء"> الثلاثاء</label>
+                            <label class="day-check"><input type="checkbox" name="edit_doc_days" value="الأربعاء"> الأربعاء</label>
+                            <label class="day-check"><input type="checkbox" name="edit_doc_days" value="الخميس"> الخميس</label>
+                            <label class="day-check"><input type="checkbox" name="edit_doc_days" value="الجمعة"> الجمعة</label>
+                            <label class="day-check"><input type="checkbox" name="edit_doc_days" value="السبت"> السبت</label>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem;">
+                        <div class="form-group">
+                            <label>بداية العمل</label>
+                            <input type="time" id="edit_doc_start_time" class="form-control" value="10:00">
+                        </div>
+                        <div class="form-group">
+                            <label>نهاية العمل</label>
+                            <input type="time" id="edit_doc_end_time" class="form-control" value="18:00">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('editDoctorModal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="updateDoctor()">حفظ التعديلات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal عرض بيانات طبيب -->
+    <div id="viewDoctorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-md"></i> بيانات الطبيب</h3>
+                <button class="close-modal" aria-label="إغلاق" onclick="closeModal('viewDoctorModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                    <div><strong>الاسم:</strong> <span id="viewDoctorName"></span></div>
+                    <div><strong>التخصص:</strong> <span id="viewDoctorSpecialty"></span></div>
+                    <div><strong>الدرجة العلمية:</strong> <span id="viewDoctorDegree">-</span></div>
+                    <div><strong>البريد الإلكتروني:</strong> <span id="viewDoctorEmail"></span></div>
+                    <div><strong>الهاتف:</strong> <span id="viewDoctorPhone"></span></div>
+                    <div><strong>الخبرة:</strong> <span id="viewDoctorExperience"></span> سنة</div>
+                    <div><strong>سعر الكشف:</strong> <span id="viewDoctorPrice"></span> ج.م</div>
+                    <div><strong>أيام العمل:</strong> <span id="viewDoctorDays">-</span></div>
+                    <div><strong>ساعات العمل:</strong> <span id="viewDoctorHours">-</span></div>
+                    <div><strong>وصف الطبيب:</strong> <span id="viewDoctorBio">-</span></div>
+                    <div><strong>الحالة:</strong> <span id="viewDoctorStatus"></span></div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1rem; display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" onclick="closeModal('viewDoctorModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal عرض بيانات مريض -->
+    <div id="viewPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user"></i> بيانات المريض</h3>
+                <button class="close-modal" aria-label="إغلاق" onclick="closeModal('viewPatientModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div><strong>الاسم:</strong> <span id="viewPatientName"></span></div>
+                    <div><strong>البريد الإلكتروني:</strong> <span id="viewPatientEmail"></span></div>
+                    <div><strong>الهاتف:</strong> <span id="viewPatientPhone"></span></div>
+                    <div><strong>تاريخ التسجيل:</strong> <span id="viewPatientDate"></span></div>
+                    <div><strong>عدد الحجوزات:</strong> <span id="viewPatientCount"></span></div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 2rem; display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" onclick="closeModal('viewPatientModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal عرض تفاصيل الحجز -->
+    <div id="viewAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-regular fa-calendar-check"></i> تفاصيل الحجز</h3>
+                <button class="close-modal" aria-label="إغلاق" onclick="closeModal('viewAppointmentModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div><strong>المريض:</strong> <span id="viewAppName"></span></div>
+                    <div><strong>الطبيب:</strong> <span id="viewAppDoctor"></span></div>
+                    <div><strong>تاريخ الموعد:</strong> <span id="viewAppDate"></span></div>
+                    <div><strong>الوقت:</strong> <span id="viewAppTime"></span></div>
+                    <div><strong>تاريخ الحجز:</strong> <span id="viewAppCreate"></span></div>
+                    <div><strong>الحالة:</strong> <span id="viewAppStatus"></span></div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 2rem; display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" onclick="closeModal('viewAppointmentModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+    <script src="../js/db.js"></script>
+    <script src="../js/admin-dashboard.js"></script>
+</body>
+</html>

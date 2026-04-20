@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البحث عن أطباء - Nova Med | مركز نوفا الطبي</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/search-page.css">
+    <link rel="stylesheet" href="../css/modern-find-doctors.css">
+    <script src="../js/theme.js"></script>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>Nova<span>Med</span></h2>
+            </div>
+            <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="nav-menu">
+                <ul>
+                    <li><a href="../index.html" data-i18n="home">الرئيسية</a></li>
+                    <li><a href="find-doctors.html" class="active" data-i18n="find_doctors">الأطباء</a></li>
+                    <li><a href="my-appointments.html" data-i18n="my_appointments">مواعيدي</a></li>
+                </ul>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="تبديل المظهر" style="padding: 0.5rem 1rem; border-radius: 50%;">
+                    <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" title="تغيير اللغة" data-i18n="switch_lang">
+                    En
+                </button>
+                <span style="margin: 0 0.5rem;">مرحباً، <span id="patientName">أحمد</span></span>
+                <a href="../login.html" class="btn btn-outline" data-i18n="logout">تسجيل الخروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوى الصفحة -->
+    <div class="search-page-container">
+        <!-- الفلتر الجانبي -->
+        <aside class="filter-sidebar">
+            <div class="filter-header">
+                <h3 data-i18n="filter">بحث متقدم</h3>
+                <button class="clear-filters" onclick="clearFilters()" data-i18n="clear_all">مسح الكل</button>
+            </div>
+            
+            <div class="filter-group">
+                <label data-i18n="search_by_name"><i class="fa-solid fa-magnifying-glass"></i> بحث بالاسم</label>
+                <input type="text" id="searchName" class="filter-input" placeholder="اسم الطبيب...">
+            </div>
+            
+            <div class="filter-group">
+                <label data-i18n="specialty"><i class="fa-solid fa-stethoscope"></i> التخصص</label>
+                <select id="specialtyFilter" class="filter-select" data-i18n="all_specialties">
+                    <option value="">كل التخصصات</option>
+                    <!-- سيتم تحميل التخصصات ديناميكياً من قاعدة البيانات -->
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label data-i18n="price"><i class="fa-solid fa-money-bill-wave"></i> السعر</label>
+                <div class="price-range">
+                    <input type="number" id="minPrice" placeholder="من" data-i18n-placeholder="min_price" min="0">
+                    <span> - </span>
+                    <input type="number" id="maxPrice" placeholder="إلى" data-i18n-placeholder="max_price" min="0">
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label data-i18n="rating"><i class="fa-solid fa-star"></i> التقييم</label>
+                <div class="rating-option">
+                    <input type="radio" name="rating" value="4">
+                    <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span> 4+
+                </div>
+                <div class="rating-option">
+                    <input type="radio" name="rating" value="3">
+                    <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span> 3+
+                </div>
+                <div class="rating-option">
+                    <input type="radio" name="rating" value="2">
+                    <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span> 2+
+                </div>
+                <div class="rating-option">
+                    <input type="radio" name="rating" value="" checked>
+                    <span>الكل</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary btn-block" onclick="filterDoctors()" data-i18n="action_view">بحث</button>
+        </aside>
+        
+        <!-- منطقة النتائج -->
+        <main class="results-area">
+            <!-- شريط البحث السريع -->
+            <div class="advanced-search">
+                <div class="search-row">
+                    <div class="search-input-group">
+                        <input type="text" id="quickSearch" placeholder="ابحث عن طبيب أو تخصص بكلمات مفتاحية..." data-i18n-placeholder="search_placeholder">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <button class="search-btn" onclick="quickSearch()">بحث سريع</button>
+                </div>
+            </div>
+            
+            <!-- رأس النتائج -->
+            <div class="results-header">
+                <div class="results-count">
+                    <span data-i18n="results_count">عدد الأطباء المتاحين</span>: <span id="doctorsCount">8</span>
+                </div>
+                <div>
+                    <select id="sortBy" class="sort-select">
+                        <option value="name" data-i18n="sort_name">ترتيب حسب: الاسم</option>
+                        <option value="priceAsc" data-i18n="sort_price_asc">السعر: من الأقل للأعلى</option>
+                        <option value="priceDesc" data-i18n="sort_price_desc">السعر: من الأعلى للأقل</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- شبكة الأطباء -->
+            <div class="doctors-grid" id="doctorsGrid">
+                <!-- الأطباء هيتحطوا هنا عن طريق JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- نافذة الحجز (Modal) -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>حجز موعد</h2>
+                <button class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="doctor-summary" id="modalDoctorInfo">
+                    <!-- سيتم تعبئته بالجافاسكريبت -->
+                </div>
+                <form id="bookingForm" onsubmit="submitBooking(event)">
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-user" style="color: var(--secondary-color); margin-left: 5px;"></i>الاسم الرباعي <span class="required" style="color:red">*</span></label>
+                            <input type="text" class="form-control" id="modalPatientName" placeholder="أدخل اسمك كاملاً" required style="border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px;">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-phone" style="color: var(--secondary-color); margin-left: 5px;"></i>رقم التواصل <span class="required" style="color:red">*</span></label>
+                            <input type="tel" class="form-control" id="modalPatientPhone" placeholder="01xxxxxxxxx" required style="border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px; direction: ltr; text-align: right;">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-location-dot" style="color: var(--secondary-color); margin-left: 5px;"></i>العنوان <span class="required" style="color:red">*</span></label>
+                            <input type="text" class="form-control" id="modalPatientAddress" placeholder="المحافظة - المنطقة - الشارع" required style="border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px;">
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label><i class="fa-solid fa-calendar-days" style="color: var(--secondary-color); margin-left: 5px;"></i>تاريخ الموعد <span class="required" style="color:red">*</span></label>
+                            <input type="date" id="bookingDate" required class="form-control" style="border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px;" onchange="generateModalTimeSlots(this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-clock" style="color: var(--secondary-color); margin-left: 5px;"></i>وقت الموعد <span class="required" style="color:red">*</span></label>
+                            <input type="hidden" id="bookingTime" required>
+                            <div id="modalTimeSlotsContainer" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 150px; overflow-y: auto; padding: 5px;">
+                                <div style="grid-column: 1 / -1; text-align: center; color: var(--light-text); padding: 10px; font-size: 0.9rem;">اختر تاريخاً لعرض المواعيد</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label><i class="fa-solid fa-notes-medical" style="color: var(--secondary-color); margin-left: 5px;"></i>ملاحظات للطبيب (اختياري)</label>
+                        <textarea id="bookingNotes" rows="3" class="form-control" placeholder="اكتب أي معلومات إضافية أو أعراض..." style="resize: vertical; border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px;"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem; font-size: 1.1rem; padding: 14px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(43, 108, 176, 0.2);">
+                        <i class="fa-solid fa-check-circle"></i> تأكيد الحجز
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="footer">
+        <div class="container">
+            <p>جميع الحقوق محفوظة &copy; 2025 - Nova Med | مركز نوفا الطبي</p>
+        </div>
+    </footer>
+    <script src="../js/db.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/find-doctors.js"></script>
+    <!-- Chatbot Widget -->
+    <script src="../js/chatbot-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي للطبيب - Nova Med | مركز نوفا الطبي</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/modern-dashboard.css">
+    <link rel="stylesheet" href="../css/modern-find-doctors.css">
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/doctor-profile.css">
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>Nova<span>Med</span></h2>
+            </div>
+            <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="../index.html" data-i18n="home"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+                    <li><a href="find-doctors.html" class="active" data-i18n="find_doctors"><i class="fa-solid fa-user-doctor"></i> الأطباء</a></li>
+                    <li><a href="my-appointments.html" data-i18n="my_appointments"><i class="fa-regular fa-calendar-check"></i> مواعيدي</a></li>
+                </ul>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="تبديل المظهر" style="padding: 0.5rem 1rem; border-radius: 50%;">
+                    <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" title="تغيير اللغة" data-i18n="switch_lang">
+                    En
+                </button>
+                <span style="margin: 0 0.5rem;"><i class="fa-regular fa-user"></i> مرحباً، أحمد</span>
+                <a href="../login.html" class="btn btn-outline" data-i18n="logout"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوى الصفحة -->
+    <div class="profile-container" id="profileContainer">
+        <!-- سيتم ملء هذا القسم عبر الجافاسكريبت -->
+        <h2 style="text-align: center; padding: 4rem;" data-i18n="loading_doctor_data">جاري تحميل بيانات الطبيب... <i class="fa-solid fa-spinner fa-spin"></i></h2>
+    </div>
+
+    <script src="../js/db.js"></script>
+    <script src="../js/doctor-profile.js"></script>
+    <!-- Chatbot Widget -->
+    <script src="../js/chatbot-widget.js"></script>
+</body>
+</html>

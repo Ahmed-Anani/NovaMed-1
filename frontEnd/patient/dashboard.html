@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المريض - Nova Med | مركز نوفا الطبي</title>
+    <!-- FontAwesome for modern icons -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard-layout.css">
+    <link rel="stylesheet" href="../css/modern-dashboard.css">
+    <link rel="stylesheet" href="../css/my-appointments.css">
+    <script src="../js/theme.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="close-sidebar-btn" onclick="toggleSidebar()" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
+                <h2>Nova<span>Med</span></h2>
+                <div style="display:flex; justify-content:center; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                    <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="تبديل المظهر" style="padding: 0.3rem 0.6rem; border-radius: 50%; color:#ffffff; border-color: rgba(255,255,255,0.3);">
+                        <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" title="تغيير اللغة" style="padding: 0.3rem 0.6rem; color:#ffffff; border-color: rgba(255,255,255,0.3);" data-i18n="switch_lang">
+                        English
+                    </button>
+                </div>
+                <p>مرحباً، <span id="patientName">...</span></p>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="active"><a href="dashboard.html" data-i18n="home"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+                <li><a href="find-doctors.html" data-i18n="find_doctors"><i class="fa-solid fa-user-doctor"></i> البحث عن طبيب</a></li>
+                <li><a href="my-appointments.html" data-i18n="my_appointments"><i class="fa-solid fa-calendar-check"></i> مواعيدي</a></li>
+                <li><a href="#" onclick="logout()" data-i18n="logout"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a></li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Mobile Navbar -->
+            <div class="mobile-navbar">
+                <div class="nav-brand">
+                    <h2>Nova<span>Med</span></h2>
+                </div>
+                <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="dashboard-header">
+                <div>
+                    <h1 data-i18n="patient_dashboard">لوحة التحكم</h1>
+                </div>
+                <p>آخر تحديث: الآن</p>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fa-solid fa-calendar-alt stat-icon"></i>
+                    <div class="stat-title" data-i18n="upcoming_appointments">المواعيد القادمة</div>
+                    <div class="stat-value" id="upcomingCount">3</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-clock-rotate-left stat-icon"></i>
+                    <div class="stat-title" data-i18n="completed_appointments">المواعيد السابقة</div>
+                    <div class="stat-value" id="pastCount">5</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-file-medical stat-icon"></i>
+                    <div class="stat-title" data-i18n="total_consultations">إجمالي الزيارات</div>
+                    <div class="stat-value" id="totalCount">8</div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div style="margin: 2rem 0">
+                <h2 data-i18n="actions">إجراءات سريعة</h2>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+                    <a href="find-doctors.html" class="btn btn-primary"><i class="fa-solid fa-plus"></i> <span data-i18n="book_new_appointment">حجز موعد جديد</span></a>
+                    <a href="my-appointments.html" class="btn btn-outline"><i class="fa-solid fa-list"></i> <span data-i18n="my_appointments">عرض مواعيدي</span></a>
+                </div>
+            </div>
+            
+            <!-- Upcoming Appointments -->
+            <div style="margin-top: 2rem">
+                <h2 data-i18n="upcoming_appointments">مواعيدي القادمة</h2>
+                <div class="appointments-table" style="margin-top: 1rem">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="doctor">الطبيب</th>
+                                <th data-i18n="specialty">التخصص</th>
+                                <th data-i18n="date">التاريخ</th>
+                                <th data-i18n="time">الوقت</th>
+                                <th data-i18n="status">الحالة</th>
+                                <th data-i18n="actions">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="upcomingAppointmentsTable">
+                            <!-- Dynamic Content Rendered Here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="../js/db.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/patient-dashboard.js"></script>
+    <!-- Chatbot Widget -->
+    <script src="../js/chatbot-widget.js"></script>
+</body>
+</html>

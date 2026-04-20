@@ -1,0 +1,182 @@
+/* Container and Page Title */
+.appointments-container {
+    max-width: 1200px;
+    margin: 4rem auto;
+    padding: 0 20px;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.page-title {
+    color: var(--primary-color);
+    margin-bottom: 2rem;
+    font-weight: 800;
+    font-size: 2rem;
+}
+
+.page-title i {
+    color: var(--secondary-color);
+}
+
+/* Tabs Header Enhancement */
+.tabs-header {
+    display: flex;
+    flex-wrap: wrap; /* Allows wrapping on smaller screens */
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    background: var(--panel-bg, rgba(255, 255, 255, 0.95));
+    padding: 1rem;
+    border-radius: 50px;
+    box-shadow: var(--shadow-soft);
+    width: fit-content;
+    max-width: 100%;
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    padding: 0.8rem 1.8rem;
+    border-radius: 50px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--light-text);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tab-btn:hover {
+    color: var(--secondary-color);
+    background: var(--bg-color, #f8fafc);
+}
+
+.tab-btn.active {
+    background: var(--secondary-color);
+    color: var(--white);
+    box-shadow: 0 4px 10px rgba(43, 108, 176, 0.2);
+}
+
+/* Table Enhancements */
+.appointments-table {
+    border-radius: 20px;
+    overflow-x: auto; /* Enable horizontal scrolling on mobile */
+    background: var(--panel-bg, rgba(255, 255, 255, 0.95));
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color, rgba(255,255,255,0.6));
+    box-shadow: var(--shadow-soft);
+}
+
+.appointments-table table {
+    min-width: 800px; /* Force minimum width to prevent squishing columns */
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.appointment-row {
+    transition: all 0.4s ease;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.appointment-row.hidden {
+    display: none;
+    opacity: 0;
+}
+
+.action-btns {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    .appointments-container {
+        margin: 2rem auto;
+    }
+    
+    .page-title {
+        font-size: 1.6rem;
+        text-align: center;
+    }
+
+    .tabs-header {
+        border-radius: 20px;
+        width: 100%;
+        padding: 0.8rem;
+        box-shadow: none;
+        background: transparent;
+        justify-content: center;
+    }
+    
+    .tab-btn {
+        width: 100%;
+        justify-content: center;
+        background: var(--panel-bg, #ffffff);
+        box-shadow: var(--shadow-soft);
+    }
+    
+    .appointments-table {
+        border-radius: 15px;
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+    }
+    
+    /* Convert Table to Cards */
+    .appointments-table table, 
+    .appointments-table tbody, 
+    .appointments-table tr, 
+    .appointments-table td {
+        display: block;
+        width: 100%;
+        min-width: 0 !important; /* Override modern-dashboard.css */
+    }
+
+    .appointments-table thead {
+        display: none;
+    }
+
+    .appointments-table tr {
+        margin-bottom: 1.5rem;
+        background: var(--panel-bg, rgba(255, 255, 255, 0.95));
+        border-radius: 20px;
+        box-shadow: var(--shadow-soft);
+        padding: 1.2rem;
+        border: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .appointments-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0;
+        border-bottom: 1px dashed var(--border-color, #e2e8f0);
+        padding-bottom: 0.8rem;
+        background: transparent !important;
+        text-align: left;
+        gap: 1rem;
+    }
+
+    .appointments-table td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+    }
+
+    .appointments-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: var(--light-text);
+        font-size: 0.95rem;
+    }
+    
+    .doctor-cell {
+        justify-content: flex-end;
+    }
+}

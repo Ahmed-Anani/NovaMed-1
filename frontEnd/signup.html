@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="signup_title">إنشاء حساب - Nova Med | مركز نوفا الطبي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Visual Side -->
+        <div class="auth-side">
+            <div class="auth-side-content">
+                <h1 data-i18n="app_name">Nova<span>Med</span></h1>
+                <p data-i18n="auth_signup_welcome">انضم إلى أكبر شبكة طبية متطورة. احجز مواعيدك، استشر الأطباء، وتابع حالتك الصحية بكل سهولة وموثوقية.</p>
+            </div>
+        </div>
+
+        <!-- Form Side -->
+        <div class="auth-main">
+            <!-- Theme & Language Toggles -->
+            <div class="top-actions">
+                <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="تبديل المظهر">
+                    <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" title="تغيير اللغة" data-i18n="switch_lang">
+                    En
+                </button>
+                <a href="index.html" class="btn btn-outline btn-sm" title="الرئيسية">
+                    <i class="fa-solid fa-house"></i>
+                </a>
+            </div>
+            
+            <div class="auth-card">
+                <div class="auth-header" style="margin-bottom: 1.5rem;">
+                    <h2 data-i18n="new_account_title">إنشاء حساب جديد</h2>
+                    <p data-i18n="signup_subtitle">أهلاً بك! يرجى ملء البيانات التالية لإنشاء حسابك</p>
+                </div>
+                
+                <div class="social-login" style="margin-bottom: 1rem;">
+                    <button class="btn-social" type="button">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="20" height="20">
+                        جوجل
+                    </button>
+                </div>
+
+                <div class="divider" style="margin: 1rem 0;" data-i18n="social_divider">أو عبر البريد الإلكتروني</div>
+
+                <form id="signupForm">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="fullName" data-i18n="full_name">الاسم الكامل</label>
+                        <div class="input-icon-wrapper">
+                            <input type="text" id="fullName" class="form-control" placeholder="أدخل اسمك الكامل" data-i18n-placeholder="full_name_placeholder" required>
+                            <i class="fa-regular fa-user"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="email" data-i18n="email">البريد الإلكتروني</label>
+                        <div class="input-icon-wrapper">
+                            <input type="email" id="email" class="form-control" placeholder="أدخل بريدك الإلكتروني" data-i18n-placeholder="email_placeholder" required>
+                            <i class="fa-regular fa-envelope"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="phone" data-i18n="phone">رقم الهاتف</label>
+                        <div class="input-icon-wrapper">
+                            <input type="tel" id="phone" class="form-control" placeholder="أدخل رقم هاتفك" data-i18n-placeholder="phone_placeholder" required>
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="password-row" style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 140px; margin-bottom: 0;">
+                            <label for="password" data-i18n="password">كلمة المرور</label>
+                            <div class="input-icon-wrapper">
+                                <input type="password" id="password" class="form-control" placeholder="******" required>
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1; min-width: 140px; margin-bottom: 0;">
+                            <label for="confirmPassword" data-i18n="confirm_password">تأكيد المرور</label>
+                            <div class="input-icon-wrapper">
+                                <input type="password" id="confirmPassword" class="form-control" placeholder="******" required>
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+
+                    
+                    <button type="submit" class="btn btn-primary btn-block" data-i18n="signup">إنشاء الحساب</button>
+                </form>
+                
+                <div class="auth-footer" style="border: none; margin-top: 1rem; padding-top: 0;">
+                    <span data-i18n="already_have_account">لديك حساب بالفعل؟</span> <a href="login.html" style="font-weight: 700;" data-i18n="login_now">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/db.js"></script>
+    <script src="js/signup.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الطبيب - Nova Med | مركز نوفا الطبي</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard-layout.css">
+    <link rel="stylesheet" href="../css/modern-dashboard.css">
+    <script src="../js/theme.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="close-sidebar-btn" onclick="toggleSidebar()" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
+                <h2>Nova<span>Med</span></h2>
+                <div style="display:flex; justify-content:center; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+                    <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="تبديل المظهر" style="padding: 0.3rem 0.6rem; border-radius: 50%; color:var(--white); border-color: rgba(255,255,255,0.3);">
+                        <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="toggleLanguage()" title="تغيير اللغة" style="padding: 0.3rem 0.6rem; color:var(--white); border-color: rgba(255,255,255,0.3);" data-i18n="switch_lang">
+                        En
+                    </button>
+                </div>
+                <p>مرحباً د. <span id="doctorName">أحمد</span></p>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="active"><a href="dashboard.html" data-i18n="home"><i class="fa-solid fa-house-user"></i> الرئيسية</a></li>
+                <li><a href="#" onclick="logout()" data-i18n="logout"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a></li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar" style="color: var(--primary-color);">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 data-i18n="doctor_dashboard">لوحة تحكم الطبيب</h1>
+                </div>
+                <p>آخر تحديث: الآن</p>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fa-solid fa-calendar-day stat-icon"></i>
+                    <div class="stat-title" data-i18n="today_appointments">مواعيد اليوم</div>
+                    <div class="stat-value">5</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-calendar-week stat-icon"></i>
+                    <div class="stat-title" data-i18n="total_consultations">مواعيد الأسبوع</div>
+                    <div class="stat-value">23</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-users-viewfinder stat-icon"></i>
+                    <div class="stat-title" data-i18n="new_patients">المرضى المنتظرون</div>
+                    <div class="stat-value">2</div>
+                </div>
+            </div>
+            
+            <!-- Today's Schedule -->
+            <div style="margin-top: 2rem">
+                <h2 data-i18n="today_schedule">مواعيد اليوم</h2>
+                <div style="margin-top: 1rem" id="scheduleList">
+                    <div class="time-slot" id="slot-1">
+                        <span class="time"><i class="fa-regular fa-clock"></i> 09:00 ص</span>
+                        <span class="patient-name"><i class="fa-solid fa-user-injured"></i> محمد أحمد</span>
+                        <span class="status-badge status-confirmed"><i class="fa-solid fa-check-circle"></i> <span data-i18n="status_confirmed">مؤكد</span></span>
+                        <div class="actions">
+                            <button class="btn btn-primary btn-sm" onclick="startExam(1, 'محمد أحمد')"><i class="fa-solid fa-stethoscope"></i> <span data-i18n="start_exam">بدء الكشف</span></button>
+                        </div>
+                    </div>
+                    <div class="time-slot" id="slot-2">
+                        <span class="time"><i class="fa-regular fa-clock"></i> 10:30 ص</span>
+                        <span class="patient-name"><i class="fa-solid fa-user-injured"></i> سارة محمود</span>
+                        <span class="status-badge status-confirmed"><i class="fa-solid fa-check-circle"></i> <span data-i18n="status_confirmed">مؤكد</span></span>
+                        <div class="actions">
+                            <button class="btn btn-primary btn-sm" onclick="startExam(2, 'سارة محمود')"><i class="fa-solid fa-stethoscope"></i> <span data-i18n="start_exam">بدء الكشف</span></button>
+                        </div>
+                    </div>
+                    <div class="time-slot" id="slot-3">
+                        <span class="time"><i class="fa-regular fa-clock"></i> 12:00 م</span>
+                        <span class="patient-name"><i class="fa-solid fa-user-injured"></i> خالد علي</span>
+                        <span class="status-badge status-pending" id="status-3"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="status_pending">قيد الانتظار</span></span>
+                        <div class="actions" id="actions-3">
+                            <button class="btn btn-primary btn-sm" onclick="acceptAppointment(3)"><i class="fa-solid fa-check"></i> <span data-i18n="accept">قبول</span></button>
+                            <button class="btn btn-danger-outline btn-sm" onclick="rejectAppointment(3)"><i class="fa-solid fa-xmark"></i> <span data-i18n="cancel">رفض</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="../js/db.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/doctor-dashboard.js"></script>
+</body>
+</html>
